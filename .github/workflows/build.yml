@@ -1,0 +1,67 @@
+name: Build Android Rust Binary
+
+on:
+    push:
+        branches: [ main, master ]
+    pull_request:
+        branches: [ main, master ]
+    workflow_dispatch:
+
+jobs:
+    build-android:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        steps:
+            - uses: actions/checkout@v4
+
+            - name: Set up Android SDK and NDK
+              uses: android-actions/setup-android@v3
+              with:
+                ndk-version: latest
+
+            - name: Install Rust toolchain for Android ARM64
+              uses: dtolnay/rust-toolchain@stable
+              with:
+                targets: aarch64-linux-android
+
+            - name: Cache Cargo registry and build artifacts
+              uses: Swatinem/rust-cache@v2
+
+            - name: Configure Android NDK linker and build release binary
+              env:
+                ANDROID_API: "24"
+              run: |
+                NDK_ROOT="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME}}"
+                HOST_TAG="linux-x86_64"
+                [ -d "$NDK_ROOT/toolchains/llvm/prebuilt/linux-aarch64" ] && HOST_TAG="linux-aarch64"
+                TOOLCHAIN_BIN="$NDK_ROOT/toolchains/llvm/prebuilt/$HOST_TAG/bin"
+                TARGET_CC="$TOOLCHAIN_BIN/aarch64-linux-android${ANDROID_API}-clang"
+                TARGET_AR="$TOOLCHAIN_BIN/llvm-ar"
+                export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TARGET_CC"
+                export CC_aarch64_linux_android="$TARGET_CC"
+                export CXX_aarch64_linux_android="$TOOLCHAIN_BIN/aarch64-linux-android${ANDROID_API}-clang++"
+                export AR_aarch64_linux_android="$TARGET_AR"
+                cargo build --release --target aarch64-linux-android
+
+            - name: Upload build output
+              uses: actions/upload-artifact@v4
+              with:
+                name: android-arm64-lazurite
+                path: target/aarch64-linux-android/release/lazurite
+                if-no-files-found: warn
+
+            - name: Publish direct binary download (release asset)
+              env:
+                GH_TOKEN: ${{ github.token }}
+              run: |
+                bin_path="target/aarch64-linux-android/release/lazurite"
+                if [ ! -f "$bin_path" ]; then
+                  echo "Binary $bin_path not found to publish directly."
+                  exit 0
+                fi
+                tag="build-${GITHUB_RUN_NUMBER:-${GITHUB_RUN_ID}}"
+                if ! gh release view "$tag" >/dev/null 2>&1; then
+                  gh release create "$tag" --title "Build ${GITHUB_RUN_NUMBER:-latest} (${GITHUB_SHA::7})" --notes "Automated Android ARM64 Rust build output."
+                fi
+                gh release upload "$tag" "$bin_path" --clobber
