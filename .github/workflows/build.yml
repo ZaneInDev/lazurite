@@ -15,10 +15,13 @@ jobs:
         steps:
             - uses: actions/checkout@v4
 
-            - name: Set up Android SDK and NDK
-              uses: android-actions/setup-android@v3
-              with:
-                ndk-version: latest
+            - name: Install Android NDK (r27c)
+              run: |
+                NDK_ZIP="android-ndk-r27c-linux.zip"
+                curl -fsSL "https://dl.google.com/android/repository/${NDK_ZIP}" -o "/tmp/${NDK_ZIP}"
+                unzip -q "/tmp/${NDK_ZIP}" -d /tmp/ndk
+                NDK_DIR="/tmp/ndk/android-ndk-r27c"
+                echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
 
             - name: Install Rust toolchain for Android ARM64
               uses: dtolnay/rust-toolchain@stable
@@ -32,10 +35,7 @@ jobs:
               env:
                 ANDROID_API: "24"
               run: |
-                NDK_ROOT="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME}}"
-                HOST_TAG="linux-x86_64"
-                [ -d "$NDK_ROOT/toolchains/llvm/prebuilt/linux-aarch64" ] && HOST_TAG="linux-aarch64"
-                TOOLCHAIN_BIN="$NDK_ROOT/toolchains/llvm/prebuilt/$HOST_TAG/bin"
+                TOOLCHAIN_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
                 TARGET_CC="$TOOLCHAIN_BIN/aarch64-linux-android${ANDROID_API}-clang"
                 TARGET_AR="$TOOLCHAIN_BIN/llvm-ar"
                 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TARGET_CC"
