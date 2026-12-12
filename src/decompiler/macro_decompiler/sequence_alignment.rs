@@ -62,7 +62,7 @@ pub fn fast_match_alignment(
             }
             DiffOp::Delete {
                 old_index,
-                len,
+                old_len,
                 ..
             } => {
                 let del_start = old_index;
@@ -89,7 +89,7 @@ pub fn fast_match_alignment(
             }
             DiffOp::Replace {
                 old_index,
-                len,
+                old_len,
                 new_index,
                 new_len,
             } => {
@@ -222,7 +222,7 @@ pub fn align_sequences(sequences: &[Sequence], timeout_secs: f64) -> Vec<(Vec<St
                 }
                 DiffOp::Delete {
                     old_index,
-                    len,
+                    old_len,
                     ..
                 } => {
                     let mut i = old_index;
@@ -252,7 +252,7 @@ pub fn align_sequences(sequences: &[Sequence], timeout_secs: f64) -> Vec<(Vec<St
                 }
                 DiffOp::Replace {
                     old_index,
-                    len,
+                    old_len,
                     new_index,
                     new_len,
                 } => {
