@@ -39,7 +39,7 @@ pub fn fast_match_alignment(
         match *op {
             DiffOp::Equal {
                 old_index,
-                old_len,
+                len,
                 ..
             } => {
                 let eq_start = old_index;
@@ -196,7 +196,7 @@ pub fn align_sequences(sequences: &[Sequence], timeout_secs: f64) -> Vec<(Vec<St
             match *op {
                 DiffOp::Equal {
                     old_index,
-                    old_len,
+                    len,
                     ..
                 } => {
                     let mut i = old_index;
