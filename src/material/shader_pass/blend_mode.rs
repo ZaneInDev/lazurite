@@ -2,8 +2,8 @@ use anyhow::{anyhow, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BlendMode {
-    Unspecified,
     NoneMode = 0,
+    Unspecified = 255,
     Replace = 1,
     AlphaBlend = 2,
     ColorBlendAlphaAdd = 3,

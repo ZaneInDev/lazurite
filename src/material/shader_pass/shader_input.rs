@@ -7,8 +7,8 @@ use crate::util;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Interpolation {
-    None,
     Flat = 0,
+    None = 255,
     Smooth = 1,
     Noperspective = 2,
     Centroid = 3,
