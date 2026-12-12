@@ -43,7 +43,7 @@ pub fn fast_match_alignment(
                 ..
             } => {
                 let eq_start = old_index;
-                let eq_end = old_index + old_len;
+                let eq_end = old_index + len;
                 for slice in base_slices.iter() {
                     let overlap_start = slice.start.max(eq_start);
                     let overlap_end = slice.end.min(eq_end);
@@ -62,11 +62,11 @@ pub fn fast_match_alignment(
             }
             DiffOp::Delete {
                 old_index,
-                old_len,
+                len,
                 ..
             } => {
                 let del_start = old_index;
-                let del_end = old_index + old_len;
+                let del_end = old_index + len;
                 for slice in base_slices.iter() {
                     let overlap_start = slice.start.max(del_start);
                     let overlap_end = slice.end.min(del_end);
@@ -89,12 +89,12 @@ pub fn fast_match_alignment(
             }
             DiffOp::Replace {
                 old_index,
-                old_len,
+                len,
                 new_index,
                 new_len,
             } => {
                 let del_start = old_index;
-                let del_end = old_index + old_len;
+                let del_end = old_index + len;
                 for slice in base_slices.iter() {
                     let overlap_start = slice.start.max(del_start);
                     let overlap_end = slice.end.min(del_end);
@@ -107,7 +107,7 @@ pub fn fast_match_alignment(
                     }
                 }
                 let lines: Vec<String> = variant_lines[new_index..new_index + new_len].to_vec();
-                inserted_blocks.push((old_index + old_len, lines));
+                inserted_blocks.push((old_index + len, lines));
             }
         }
     }
@@ -200,7 +200,7 @@ pub fn align_sequences(sequences: &[Sequence], timeout_secs: f64) -> Vec<(Vec<St
                     ..
                 } => {
                     let mut i = old_index;
-                    let end = old_index + old_len;
+                    let end = old_index + len;
                     while i < end {
                         let s_i = line_seg_idx[i];
                         let mut j = i + 1;
@@ -222,11 +222,11 @@ pub fn align_sequences(sequences: &[Sequence], timeout_secs: f64) -> Vec<(Vec<St
                 }
                 DiffOp::Delete {
                     old_index,
-                    old_len,
+                    len,
                     ..
                 } => {
                     let mut i = old_index;
-                    let end = old_index + old_len;
+                    let end = old_index + len;
                     while i < end {
                         let s_i = line_seg_idx[i];
                         let mut j = i + 1;
@@ -252,12 +252,12 @@ pub fn align_sequences(sequences: &[Sequence], timeout_secs: f64) -> Vec<(Vec<St
                 }
                 DiffOp::Replace {
                     old_index,
-                    old_len,
+                    len,
                     new_index,
                     new_len,
                 } => {
                     let mut i = old_index;
-                    let end = old_index + old_len;
+                    let end = old_index + len;
                     while i < end {
                         let s_i = line_seg_idx[i];
                         let mut j = i + 1;
